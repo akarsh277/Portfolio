@@ -137,9 +137,53 @@ textarea:focus-visible,
     border-width: 2.5px;
 }
 
+#cursor-ring.cursor-hidden {
+    opacity: 0;
+}
+
+#hero-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 8px 16px;
+    background: #000000;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+#hero-cursor.visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+@media (min-width: 1025px) and (pointer: fine) {
+    #home.has-hero-cursor,
+    #home.has-hero-cursor * {
+        cursor: none;
+    }
+
+    #home.has-hero-cursor .work-btn,
+    #home.has-hero-cursor .work-btn *,
+    #home.has-hero-cursor .resume-btn,
+    #home.has-hero-cursor .resume-btn * {
+        cursor: pointer;
+    }
+}
+
 @media (max-width: 1024px),
 (pointer: coarse) {
-    #cursor-ring {
+    #cursor-ring,
+    #hero-cursor {
         display: none !important;
     }
 }
@@ -667,6 +711,15 @@ section {
 /* =====================================================
    WELCOME SPLASH SCREEN & BOUNCING BALL ANIMATION
    ===================================================== */
+html.skip-welcome #welcome-screen {
+    display: none !important;
+}
+
+html.skip-welcome body.loading {
+    overflow: auto !important;
+    height: auto;
+}
+
 body.loading {
     overflow: hidden !important;
     height: 100vh;

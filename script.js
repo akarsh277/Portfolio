@@ -15,22 +15,22 @@ const PROJECTS = [
     image: "assets/projects/CareAxis.jpg",
   },
   {
+    title: "StudyFinder",
+    description:
+      "An automated Python and PostgreSQL Telegram bot that streamlines academic resource sharing, role-based moderation, and real-time usage analytics for 78+ students.",
+    tech: ["Python", "python-telegram-bot", "SQLAlchemy ORM", "PostgreSQL (Neon)", "APScheduler", "HTTPX"],
+    github: "https://github.com/akarsh277/StudyFinder",
+    live: "https://t.me/HighlessbestBot",
+    image: "assets/projects/StudyFinder.png",
+  },
+  {
     title: "DisasterLink",
     description:
       "A real-time, centralized disaster response platform that coordinates emergency reporting, volunteer management, and live authority alerts to stream-line crisis operations.",
     tech: ["HTML", "CSS", "JavaScript", "Python", "FastAPI", "websockets", "SQLAlchemy", "PostgreSQL"],
     github: "https://github.com/akarsh277/DisasterLink",
-    live: "disaster-link-omega.vercel.app",
+    live: "https://disaster-link-omega.vercel.app",
     image: "assets/projects/DisasterLink.png",
-  },
-  {
-    title: "CureBot",
-    description:
-      "AI-powered healthcare chatbot that analyzes user symptoms in real time and delivers preliminary medical guidance through a FastAPI-driven web interface.",
-    tech: ["HTML", "CSS", "JavaScript", "Python", "FastAPI", "websockets", "AI Integration"],
-    github: "https://github.com/akarsh277/CureBot",
-    live: "cure-bot-phi.vercel.app",
-    image: "assets/projects/curebot.png",
   },
 ];
 
@@ -123,6 +123,28 @@ const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const SKIP_WELCOME_KEY = "skipWelcomeSplash";
+
+function setSkipWelcomeSplash() {
+  try {
+    sessionStorage.setItem(SKIP_WELCOME_KEY, "true");
+  } catch (_) {}
+}
+
+function shouldSkipWelcomeSplash() {
+  try {
+    return sessionStorage.getItem(SKIP_WELCOME_KEY) === "true";
+  } catch (_) {
+    return false;
+  }
+}
+
+function clearSkipWelcomeSplash() {
+  try {
+    sessionStorage.removeItem(SKIP_WELCOME_KEY);
+  } catch (_) {}
+}
+
 // ---- CUSTOM CURSOR -------------------------------------------------------
 
 function initCursor() {
@@ -153,7 +175,7 @@ function initCursor() {
 
   // Enlarge cursor ring ONLY on explicitly defined small interactive elements
   function attachCursorHover() {
-    const interactiveSelector = "#logo, .btn-hover-line, .resume-btn, .github-btn, .work-btn, #back-to-top, #submit-btn, .certification-card";
+    const interactiveSelector = "#logo, .btn-hover-line, .resume-btn, .github-btn, .work-btn, .home-return-btn, #back-to-top, #submit-btn, .certification-card";
 
     document.querySelectorAll(interactiveSelector).forEach(el => {
       // Avoid attaching multiple times
@@ -172,6 +194,76 @@ function initCursor() {
   // Uses MutationObserver to catch elements added by JS
   const observer = new MutationObserver(() => attachCursorHover());
   observer.observe(document.body, { childList: true, subtree: true });
+}
+
+/** Custom pill-button pointer shown across the hero section (excluding action buttons) */
+function initHeroCursor() {
+  const heroCursor = document.getElementById("hero-cursor");
+  const heroSection = document.getElementById("home");
+  if (!heroCursor || !heroSection) return;
+
+  const ring = document.getElementById("cursor-ring");
+  const desktopFineQuery = window.matchMedia("(min-width: 1025px) and (pointer: fine)");
+  const excludedSelector = ".work-btn, .resume-btn";
+
+  heroSection.classList.add("has-hero-cursor");
+
+  let lastClientX = 0;
+  let lastClientY = 0;
+  let isCursorVisible = false;
+
+  const showHeroCursor = (e) => {
+    lastClientX = e.clientX;
+    lastClientY = e.clientY;
+    heroCursor.style.left = `${lastClientX}px`;
+    heroCursor.style.top = `${lastClientY}px`;
+    if (!isCursorVisible) {
+      isCursorVisible = true;
+      heroCursor.classList.add("visible");
+      if (ring) ring.classList.add("cursor-hidden");
+    }
+  };
+
+  const hideHeroCursor = () => {
+    if (!isCursorVisible) return;
+    isCursorVisible = false;
+    heroCursor.classList.remove("visible");
+    if (ring) ring.classList.remove("cursor-hidden");
+  };
+
+  const handlePointer = (e) => {
+    if (!desktopFineQuery.matches || e.target.closest(excludedSelector)) {
+      hideHeroCursor();
+      return;
+    }
+    showHeroCursor(e);
+  };
+
+  heroSection.addEventListener("mouseenter", handlePointer);
+  heroSection.addEventListener("mousemove", handlePointer);
+  heroSection.addEventListener("mouseleave", hideHeroCursor);
+  window.addEventListener("blur", hideHeroCursor);
+
+  window.addEventListener("scroll", () => {
+    if (!isCursorVisible) return;
+    const el = document.elementFromPoint(lastClientX, lastClientY);
+    if (!el || !heroSection.contains(el) || el.closest(excludedSelector)) {
+      hideHeroCursor();
+    }
+  }, { passive: true });
+
+  heroSection.addEventListener("click", (e) => {
+    if (e.target.closest(".hero-photo-container")) {
+      setSkipWelcomeSplash();
+      return;
+    }
+    if (!desktopFineQuery.matches) return;
+    if (e.target.closest(excludedSelector)) return;
+    const selection = window.getSelection();
+    if (selection && selection.toString().trim().length > 0) return;
+    setSkipWelcomeSplash();
+    window.location.href = "about.html";
+  });
 }
 
 // ---- HERO TITLE HOVER EFFECT ---------------------------------------------
@@ -754,15 +846,16 @@ function initReveal() {
 // ---- HERO INTRO SEQUENCE / SPLASH SCREEN ---------------------------------
 
 async function initSplash() {
-  if (prefersReducedMotion()) {
-    document.querySelectorAll("#welcome-screen, #about-splash").forEach((el) => el && el.remove());
-    document.body.classList.remove("loading");
-    initHeroIntro();
-    return;
-  }
-
   const aboutSplash = document.getElementById("about-splash");
   if (aboutSplash) {
+    setSkipWelcomeSplash();
+
+    if (prefersReducedMotion()) {
+      aboutSplash.remove();
+      document.body.classList.remove("loading");
+      return;
+    }
+
     const textEl = document.getElementById("loading-text");
     const cursorEl = document.getElementById("loading-cursor");
 
@@ -789,6 +882,15 @@ async function initSplash() {
     aboutSplash.style.transform = "translateY(-100%)";
     document.body.classList.remove("loading");
     setTimeout(() => { aboutSplash.remove(); }, 800);
+    return;
+  }
+
+  if (prefersReducedMotion() || shouldSkipWelcomeSplash()) {
+    const welcomeScreen = document.getElementById("welcome-screen");
+    if (welcomeScreen) welcomeScreen.remove();
+    document.documentElement.classList.remove("skip-welcome");
+    document.body.classList.remove("loading");
+    initHeroIntro();
     return;
   }
 
@@ -1003,6 +1105,7 @@ function initLogoClickReload() {
     e.preventDefault();
     const href = logo.getAttribute("href");
     if (href === "#home" || window.location.pathname.endsWith("index.html") || window.location.pathname === "/") {
+      clearSkipWelcomeSplash();
       window.location.href = "index.html";
       setTimeout(() => {
         window.location.reload();
@@ -1069,6 +1172,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Features
   initCursor();
+  initHeroCursor();
   initHeroTitle();
   initScrollProgress();
   initBackToTop();

@@ -40,6 +40,13 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
+    <script>
+        try {
+            if (sessionStorage.getItem("skipWelcomeSplash") === "true") {
+                document.documentElement.classList.add("skip-welcome");
+            }
+        } catch (e) {}
+    </script>
     <link rel="stylesheet" href="style.css">
 
     <!-- Structured Data (Person) -->
@@ -83,6 +90,7 @@
 
     <!-- =================== CURSOR =================== -->
     <div id="cursor-ring"></div>
+    <div id="hero-cursor" aria-hidden="true">Know More ↗</div>
 
     <!-- =================== FLOATING HEADER =================== -->
     <header class="fixed top-0 left-0 w-full z-50 bg-[#f4f5f6]/85 backdrop-blur-md border-b border-black/5 px-6 py-4"
@@ -136,13 +144,13 @@
                 <!-- Center Column: Portrait Image -->
                 <div id="hero-center" class="flex justify-center order-1 lg:order-2">
                     <div class="hero-photo-wrapper w-full max-w-[280px] sm:max-w-[320px]">
-                        <div
-                            class="hero-photo-container relative w-full aspect-[3/4] rounded-[32px] overflow-hidden border border-black/5 shadow-2xl group hover:scale-[1.02] hover:-rotate-[15deg] transition-transform duration-500 origin-center">
+                        <a href="about.html" aria-label="Know more about Akarsh Vijjapu"
+                            class="hero-photo-container block relative w-full aspect-[3/4] rounded-[32px] overflow-hidden border border-black/5 shadow-2xl group hover:scale-[1.02] hover:-rotate-[15deg] transition-transform duration-500 origin-center">
                             <img src="assets/ME.jpeg" alt="Akarsh" fetchpriority="high" decoding="async"
                                 class="w-full h-full object-cover">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent">
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
 
